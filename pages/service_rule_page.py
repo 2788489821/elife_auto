@@ -1,4 +1,5 @@
 # pages/service_rule_page.py
+from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import Select
 from lib.base_page import BasePage
 from selenium.common import TimeoutException
@@ -6,18 +7,26 @@ from selenium.common import TimeoutException
 class ServiceRulePage(BasePage):
     def get_first_page_service_rules(self):
         try:
-            values = self.get_text_elems('//*[@class="field-value"]')
+            cards = self.get_text_elems(
+                '//div[@class="result-list-item"]'
+            )
         except TimeoutException:
             return []
 
-        serviceRules = []
-        for idx, value in enumerate(values):
-            if (idx + 1) % 4 == 0:
-                serviceRules.append(
-                    [values[idx - 3].text, values[idx - 2].text, values[idx - 1].text, values[idx].text]
-                )
-        return serviceRules
+        result = []
 
+        for card in cards:
+            card_values = []
+
+            for value in card.find_elements(
+                    By.XPATH,
+                    './/*[@class="field-value"]'
+            ):
+                card_values.append(value.text)
+
+            result.append(card_values)
+
+        return result
 
     def del_first_item(self) -> bool:
         try:

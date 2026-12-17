@@ -16,7 +16,9 @@ def test_SMP_Service_Rule_001(manager_page, clean_one_record, close_add_form):
         '规则1',
         '预付费-下发业务量',
         '最小消费50\n预估消费100\n费率\n单位：度 \n单价：1.5',
-        '50'
+        '50',
+        '100',
+        '电费'
     ]
     assert target in dms
 
@@ -35,8 +37,10 @@ def test_SMP_Service_Rule_002(manager_page, clean_one_record, close_add_form):
         '规则2',
         '预付费-下发费用',
         '最小消费200\n预估消费3000',
-        '200'
-    ]
+        '200',
+        '3000',
+        '重量'
+]
     assert target in dms
 
 @pytest.mark.parametrize('manager_page',
