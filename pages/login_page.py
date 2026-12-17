@@ -1,7 +1,12 @@
 # login_page.py
+from selenium.common import TimeoutException
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.wait import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+
 from lib.base_page import BasePage
 from cfg import *
-from selenium.webdriver.common.by import By
+
 
 class LoginPage(BasePage):
     def login(self, username, password):
@@ -13,8 +18,12 @@ class LoginPage(BasePage):
             self.input_text('//input[@id="password"]', password)
         self.click_elem('//button[@id="loginBtn"]')
 
-    def is_login_success(self):
-        return len(self.wd.find_elements(By.TAG_NAME, 'nav')) > 0
+    def is_login_success(self, timeout=5):
+        try:
+            WebDriverWait(self.wd, timeout).until(EC.presence_of_element_located((By.TAG_NAME, 'nav')))
+            return True
+        except TimeoutException:
+            return False
 
     def get_alert_text(self):
         return self.get_alert().text

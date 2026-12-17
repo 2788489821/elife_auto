@@ -1,6 +1,4 @@
 # pages/service_rule_page.py
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.support.ui import Select
 from lib.base_page import BasePage
 from selenium.common import TimeoutException
@@ -24,7 +22,7 @@ class ServiceRulePage(BasePage):
     def del_first_item(self) -> bool:
         try:
             self.click_elem('(//div[contains(@class,"result-list-item")])[1]//*[@class="btn-no-border"]')
-            alert = self.wait.until(EC.alert_is_present())
+            alert = self.get_alert()
             alert.accept()
             return True
         except TimeoutException:
@@ -32,8 +30,7 @@ class ServiceRulePage(BasePage):
 
     def add_service_rule(self, name, rule_type, min_consume, estimate_consume, billing_unit, price_per, rule_desc, fee_list=None):
         self.click_elem('//span[text()="添加"]')
-        self.wait.until(EC.visibility_of_element_located((By.XPATH, '//div[contains(@class,"add-one-form")]')))
-
+        self.wait_visible('//div[contains(@class,"add-one-form")]')
         if fee_list is None:
             fee_list = []
         # 规则名称
@@ -68,9 +65,7 @@ class ServiceRulePage(BasePage):
             for one_fee in fee_list[1:]:
                 self.click_elem('(//div[contains(@class,"fee-rate")]//button[text()="添加费率"])[last()]')
 
-                self.wait.until(EC.visibility_of_element_located(
-                    (By.XPATH, '(//div[contains(@class,"fee-rate")])[last()]')))
-
+                self.wait_visible('(//div[contains(@class,"fee-rate")])[last()]')
                 row = '(//div[contains(@class,"fee-rate")])[last()]'
                 self.input_text(f'{row}//input[1]', one_fee[0])
                 self.input_text(f'{row}//input[2]', one_fee[1])

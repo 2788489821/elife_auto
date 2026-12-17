@@ -1,5 +1,4 @@
-from selenium.webdriver.common.by import By
-from selenium.webdriver.support import expected_conditions as EC
+# pages/device_model_page.py
 from selenium.webdriver.support.ui import Select
 from lib.base_page import BasePage
 from selenium.common import TimeoutException
@@ -23,7 +22,7 @@ class DeviceModelPage(BasePage):
     def del_first_item(self) -> bool:
         try:
             self.click_elem('(//div[contains(@class,"result-list-item")])[1]//*[@class="btn-no-border"]')
-            alert = self.wait.until(EC.alert_is_present())
+            alert = self.get_alert()
             alert.accept()
             return True
         except TimeoutException:
@@ -31,8 +30,7 @@ class DeviceModelPage(BasePage):
 
     def add_device_model(self, devtype, name, desc):
         self.click_elem('//span[text()="添加"]')
-        self.wait.until(EC.visibility_of_element_located((By.XPATH, '//div[contains(@class,"add-one-form")]')))
-
+        self.wait_visible('//div[contains(@class,"add-one-form")]')
         select_ele = self.get_text_elem('//select[@id="device-type"]')
         select = Select(select_ele)
         select.select_by_visible_text(devtype)

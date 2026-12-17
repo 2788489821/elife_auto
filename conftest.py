@@ -3,8 +3,7 @@ import pytest
 from selenium import webdriver
 from selenium.webdriver.chrome.options import Options
 from pages.login_page import LoginPage
-import os
-import time
+from datetime import datetime
 from pathlib import Path  # 新增导入Path
 
 @pytest.fixture(scope="module")
@@ -21,7 +20,9 @@ def driver():
 @pytest.fixture(scope="module")
 def manager_page(driver, request):
     page_cls, url = request.param
-    LoginPage(driver).login('byhy', 'sdfsdf')
+    login_page = LoginPage(driver)
+    login_page.login('byhy', 'sdfsdf')
+    assert login_page.is_login_success(), '登陆后未成功跳转到系统首页'
     driver.get(url)
 
     yield page_cls(driver)
@@ -74,7 +75,7 @@ def pytest_runtest_makereport(item, call):
 
         # %f 微秒，避免同一秒覆盖
         case_name = item.name
-        timestamp = time.strftime("%Y%m%d_%H%M%S_%f")
+        timestamp = datetime.now().strftime('%Y%m%d_%H%M%S_%f')
         file_name = f'{case_name}_{timestamp}.png'
         save_path = screenshot_dir / file_name
 
